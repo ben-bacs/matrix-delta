@@ -63,12 +63,28 @@ include:
         </label>
       </section>
     </details>
+    <details id="rules">
+      <summary>Required coverage · optional</summary>
+      <p>
+        Each YAML rule must match one job in After. Leave blank to skip this
+        check.
+      </p>
+      <label
+        >Required configurations<textarea
+          id="policy"
+          spellcheck="false"
+          placeholder="- os: windows-latest"
+        ></textarea>
+      </label>
+      <button id="tryRules">Try coverage example</button>
+    </details>
     <nav>
       <button id="swap">⇄ Swap</button>
       <button id="added" disabled>Copy added YAML</button
       ><button id="copy">Copy PR summary</button>
     </nav>
     <h2 aria-live="polite" id="summary"></h2>
+    <pre id="coverage" hidden aria-live="polite"></pre>
     <div class="filters">
       <input
         type="search"

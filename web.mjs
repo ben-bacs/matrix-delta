@@ -1,4 +1,4 @@
-import { compare, expand } from "./matrix.mjs";
+import { compare, expand, coverage, coverageReport } from "./matrix.mjs";
 import { snapshot } from "./resolve.mjs";
 import { addedMatrix } from "./added.mjs";
 import { parse, stringify } from "yaml";
@@ -85,6 +85,9 @@ function render() {
   addedButton.title = "";
   addedYaml = "";
   fullDiff = null;
+  const report = el("coverage");
+  report.hidden = true;
+  report.textContent = "";
   el("download").disabled = true;
   el("matches").textContent = "";
   copy.textContent = "Copy PR summary";
@@ -112,6 +115,17 @@ function render() {
     const rows = Object.entries(diff).flatMap(([kind, list]) =>
       list.map((row) => ({ kind, row })),
     );
+    const policy = el("policy").value;
+    if (policy.trim()) {
+      try {
+        diff.coverage = coverage(b, policy);
+      } catch (error) {
+        throw Error("Required coverage — " + error.message);
+      }
+      report.textContent = coverageReport(diff.coverage).trimEnd();
+      report.hidden = false;
+      report.className = diff.coverage.missing.length ? "missing" : "";
+    }
     const q = el("filter").value.trim().toLowerCase();
     const visible = rows.filter(
       (x) =>
@@ -165,6 +179,7 @@ function render() {
       (docs.size && /^[\w-]+$/.test(picker.value) ? " · " + picker.value : "") +
       "\n\n" +
       summary.textContent +
+      (diff.coverage ? "\n\n" + report.textContent : "") +
       (q ? "\n\nFiltered view · " + visible.length + " matching rows" : "") +
       "\n\n" +
       visible
@@ -264,10 +279,19 @@ for (const name of ["reset", "workflow", "dynamic"])
   el(name).addEventListener(
     "click",
     () => {
+      el("policy").value = "";
+      el("rules").open = false;
       el("filter").value = "";
       el("same").checked = false;
     },
     true,
   );
+el("tryRules").onclick = () => {
+  el("reset").click();
+  el("rules").open = true;
+  el("policy").value =
+    "- os: windows-latest\n  node: 24\n- os: ubuntu-latest\n  node: 20";
+  render();
+};
 document.oninput = render;
 render();

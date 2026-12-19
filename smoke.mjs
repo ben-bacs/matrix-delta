@@ -89,6 +89,21 @@ try {
     await page.fill("#after", "jobs: {test: {}}");
     assert.match(await page.innerText("#summary"), /Missing job lint/);
     assert(await page.isDisabled("#copy"));
+    await page.click("#rules summary");
+    await page.click("#tryRules");
+    assert.match(await page.innerText("#coverage"), /1 of 2 matched/);
+    await page.fill("#filter", "zzz");
+    assert.match(await page.innerText("#coverage"), /ubuntu-latest/);
+    await page.click("#swap");
+    assert.match(await page.innerText("#coverage"), /windows-latest/);
+    await page.fill("#policy", "- {}");
+    assert(await page.isDisabled("#download"));
+    await page.click("#reset");
+    assert(await page.isHidden("#coverage"));
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
     console.log("Passed", width);
   }
 } finally {

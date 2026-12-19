@@ -228,3 +228,25 @@ details textarea {
     height: 175px;
   }
 }
+#coverage {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  border-left: 4px solid #168364;
+  background: #dcf7eb;
+  color: #065849;
+  padding: 14px;
+  font-size: 14px;
+}
+#coverage.missing {
+  border-color: #b23853;
+  background: #ffe2ea;
+  color: #832841;
+}
+#policy {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin: 6px 0 12px;
+}
