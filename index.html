@@ -68,7 +68,17 @@ include:
       <button id="copy">Copy PR summary</button>
     </nav>
     <h2 aria-live="polite" id="summary"></h2>
-    <label><input type="checkbox" id="same" /> Show unchanged jobs</label>
+    <div class="filters">
+      <input
+        type="search"
+        id="filter"
+        aria-label="Filter jobs"
+        placeholder="Filter by key, value or change"
+      />
+      <label><input type="checkbox" id="same" /> Show unchanged jobs</label>
+      <button id="download">Export all JSON</button>
+    </div>
+    <div id="matches" aria-live="polite"></div>
     <div id="results"></div>
     <footer>
       Use dotted paths or fromJSON with local snapshots. No workflow code runs.

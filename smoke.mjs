@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -17,11 +18,26 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    await page.fill("#filter", "MACOS");
+    assert.equal(await page.locator("#results tr").count(), 2);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#download"),
+    ]);
+    const diff = JSON.parse(readFileSync(await download.path(), "utf8"));
+    assert.deepEqual(
+      [diff.added.length, diff.removed.length, diff.unchanged.length],
+      [3, 2, 2],
+    );
+    await page.fill("#filter", "no-such-platform");
+    assert.match(await page.innerText("#results"), /No matching/);
+    await page.fill("#filter", "");
     await page.click("#swap");
     assert.match(await page.innerText("#summary"), /5 → 4/);
     await page.fill("#before", "bad: [");
     assert.equal(await page.innerText("#results"), "");
     assert(await page.isDisabled("#copy"));
+    assert(await page.isDisabled("#download"));
     await page.click("#dynamic");
     assert.match(
       await page.innerText("#summary"),

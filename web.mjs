@@ -7,7 +7,17 @@ const before = el("before"),
   copy = el("copy"),
   results = el("results"),
   summary = el("summary");
-let markdown;
+let markdown, fullDiff;
+el("download").onclick = () => {
+  if (!fullDiff) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(fullDiff, null, 2)], { type: "application/json" }),
+  );
+  link.download = "matrix-delta.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
 const picker = el("job");
 function discover() {
   const previous = picker.value;
@@ -60,6 +70,9 @@ function read(field, docs) {
 function render() {
   results.replaceChildren();
   copy.disabled = true;
+  fullDiff = null;
+  el("download").disabled = true;
+  el("matches").textContent = "";
   copy.textContent = "Copy PR summary";
   try {
     const docs = discover();
@@ -85,9 +98,16 @@ function render() {
     const rows = Object.entries(diff).flatMap(([kind, list]) =>
       list.map((row) => ({ kind, row })),
     );
+    const q = el("filter").value.trim().toLowerCase();
     const visible = rows.filter(
-      (x) => x.kind !== "unchanged" || el("same").checked,
+      (x) =>
+        (x.kind !== "unchanged" || el("same").checked) &&
+        (!q ||
+          (x.kind + " " + JSON.stringify(x.row)).toLowerCase().includes(q)),
     );
+    if (q)
+      el("matches").textContent =
+        visible.length + " matching rows · totals and JSON include all jobs";
     const keys = [...new Set(visible.flatMap((x) => Object.keys(x.row)))];
     const table = document.createElement("table");
     function line(values, kind) {
@@ -120,21 +140,26 @@ function render() {
         results.append("Showing first 200 jobs. Use the CLI for all rows.");
     } else
       results.append(
-        rows.length
-          ? "All configurations match."
-          : "Both matrices generate zero jobs.",
+        q
+          ? "No matching rows. Clear the filter or show unchanged jobs."
+          : rows.length
+            ? "All configurations match."
+            : "Both matrices generate zero jobs.",
       );
     markdown =
       "### CI matrix" +
       (docs.size && /^[\w-]+$/.test(picker.value) ? " · " + picker.value : "") +
       "\n\n" +
       summary.textContent +
+      (q ? "\n\nFiltered view · " + visible.length + " matching rows" : "") +
       "\n\n" +
       visible
         .slice(0, 50)
         .map(({ kind, row }) => "    " + kind + " " + JSON.stringify(row))
         .join("\n") +
       (visible.length > 50 ? "\n\nFirst 50 visible jobs only." : "");
+    fullDiff = diff;
+    el("download").disabled = false;
     copy.disabled = false;
   } catch (error) {
     summary.textContent = error.message;
@@ -205,5 +230,14 @@ copy.onclick = async () => {
     prompt("Copy Markdown", markdown);
   }
 };
+for (const name of ["reset", "workflow", "dynamic"])
+  el(name).addEventListener(
+    "click",
+    () => {
+      el("filter").value = "";
+      el("same").checked = false;
+    },
+    true,
+  );
 document.oninput = render;
 render();
