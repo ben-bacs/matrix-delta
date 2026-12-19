@@ -26,7 +26,8 @@ jobs:
         env:
           ADDED: ${{ steps.matrix.outputs.added }}
           REMOVED: ${{ steps.matrix.outputs.removed }}
-      - run: npm run build
+      - run: npm run portable
+      - run: node portable/matrix-delta.cjs before.yml after.yml --max-jobs 5
       - run: node smoke.mjs
       - uses: actions/upload-pages-artifact@v5.0.1
         if: github.ref == 'refs/heads/main'
