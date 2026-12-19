@@ -1,5 +1,5 @@
 name: Matrix Delta
-description: Compare two Actions matrices, summarize coverage changes and enforce job budgets
+description: Detect lost GitHub Actions matrix coverage in pull requests, enforce job budgets and summarize changed jobs
 author: ben-bacs
 branding:
   icon: grid
