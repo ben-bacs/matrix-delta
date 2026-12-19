@@ -6,7 +6,13 @@ try {
   const args = [input("before"), input("after")];
   if (args.some((x) => !x || x.startsWith("--")))
     throw Error("Provide before and after file paths");
-  for (const name of ["job", "before-context", "after-context", "max-jobs"]) {
+  for (const name of [
+    "job",
+    "before-context",
+    "after-context",
+    "max-jobs",
+    "require",
+  ]) {
     const value = input(name);
     if (value) {
       if (value.startsWith("--")) throw Error("Invalid " + name);

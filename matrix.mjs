@@ -20,6 +20,43 @@ const matches = (row, rule) =>
   Object.keys(rule).every(
     (k) => Object.hasOwn(row, k) && equal(row[k], rule[k]),
   );
+export function coverage(rows, source) {
+  if (source.length > 32768 || source.includes("${{"))
+    throw Error("Use static requirements up to 32768 characters");
+  const rules = parse(source, {
+    maxAliasCount: 0,
+    stringKeys: true,
+    prettyErrors: false,
+  });
+  if (
+    !Array.isArray(rules) ||
+    !rules.length ||
+    rules.length > 256 ||
+    !rules.every(
+      (r) =>
+        map(r) && Object.keys(r).length && Object.values(r).every(validValue),
+    )
+  )
+    throw Error(
+      "Expected 1–256 nonempty requirements with scalar or flat object values",
+    );
+  return {
+    required: rules.length,
+    missing: rules.filter((rule) => !rows.some((row) => matches(row, rule))),
+  };
+}
+export function coverageReport({ required, missing }) {
+  return [
+    "Required coverage · " +
+      (required - missing.length) +
+      " of " +
+      required +
+      " matched",
+    "",
+    ...missing.slice(0, 20).map((row) => "    Missing " + JSON.stringify(row)),
+    ...(missing.length > 20 ? ["", "Showing first 20 missing rules."] : []),
+  ].join("\n");
+}
 export function expand(source, context = {}) {
   if (source.length > 32768)
     throw Error("Use matrix YAML up to 32768 characters.");
