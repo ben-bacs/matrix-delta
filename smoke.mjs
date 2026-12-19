@@ -1,0 +1,29 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage();
+  page.on("pageerror", console.error);
+  await page.goto(process.argv[2] || pathToFileURL("dist/index.html").href);
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.click("#reset");
+    assert.match(
+      await page.innerText("#summary"),
+      /4 → 5 jobs · 3 added · 2 removed/,
+    );
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    await page.click("#swap");
+    assert.match(await page.innerText("#summary"), /5 → 4/);
+    await page.fill("#before", "bad: [");
+    assert.equal(await page.innerText("#results"), "");
+    assert(await page.isDisabled("#copy"));
+    console.log("Passed", width);
+  }
+} finally {
+  await browser.close();
+}
