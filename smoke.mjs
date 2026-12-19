@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { expand } from "./matrix.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -6,6 +7,15 @@ const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
   page.on("pageerror", console.error);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copied = text;
+        },
+      },
+    }),
+  );
   await page.goto(process.argv[2] || pathToFileURL("dist/index.html").href);
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 900 });
@@ -29,6 +39,11 @@ try {
       [diff.added.length, diff.removed.length, diff.unchanged.length],
       [3, 2, 2],
     );
+    await page.click("#added");
+    assert.deepEqual(
+      expand(await page.evaluate(() => window.copied)),
+      diff.added,
+    );
     await page.fill("#filter", "no-such-platform");
     assert.match(await page.innerText("#results"), /No matching/);
     await page.fill("#filter", "");
@@ -38,6 +53,9 @@ try {
     assert.equal(await page.innerText("#results"), "");
     assert(await page.isDisabled("#copy"));
     assert(await page.isDisabled("#download"));
+    assert(await page.isDisabled("#added"));
+    await page.fill("#before", await page.inputValue("#after"));
+    assert(await page.isDisabled("#added"));
     await page.click("#dynamic");
     assert.match(
       await page.innerText("#summary"),
