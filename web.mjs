@@ -1,13 +1,23 @@
 import { compare, expand } from "./matrix.mjs";
 import { snapshot } from "./resolve.mjs";
-import { parse } from "yaml";
+import { addedMatrix } from "./added.mjs";
+import { parse, stringify } from "yaml";
 const el = (id) => document.getElementById(id);
 const before = el("before"),
   after = el("after"),
   copy = el("copy"),
   results = el("results"),
   summary = el("summary");
-let markdown, fullDiff;
+let markdown, fullDiff, addedYaml;
+const addedButton = el("added");
+addedButton.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(addedYaml);
+    addedButton.textContent = "Copied YAML";
+  } catch {
+    prompt("Copy matrix YAML", addedYaml);
+  }
+};
 el("download").onclick = () => {
   if (!fullDiff) return;
   const link = document.createElement("a");
@@ -70,6 +80,10 @@ function read(field, docs) {
 function render() {
   results.replaceChildren();
   copy.disabled = true;
+  addedButton.disabled = true;
+  addedButton.textContent = "Copy added YAML";
+  addedButton.title = "";
+  addedYaml = "";
   fullDiff = null;
   el("download").disabled = true;
   el("matches").textContent = "";
@@ -159,6 +173,22 @@ function render() {
         .join("\n") +
       (visible.length > 50 ? "\n\nFirst 50 visible jobs only." : "");
     fullDiff = diff;
+    if (diff.added.length) {
+      try {
+        addedYaml = stringify(addedMatrix(diff.added), { lineWidth: 0 });
+        if (addedYaml.includes("${{"))
+          throw Error(
+            "Expression-like values cannot be safely copied into a workflow",
+          );
+        if (addedYaml.length > 32768)
+          throw Error("YAML exceeds 32768 characters");
+        addedButton.textContent = "Copy added YAML (" + diff.added.length + ")";
+        addedButton.disabled = false;
+      } catch (error) {
+        addedButton.title = error.message;
+        addedButton.textContent = "YAML unavailable";
+      }
+    }
     el("download").disabled = false;
     copy.disabled = false;
   } catch (error) {
