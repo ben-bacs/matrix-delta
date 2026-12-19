@@ -4,6 +4,9 @@ permissions:
   contents: read
 jobs:
   check:
+    outputs:
+      count: ${{ steps.compare.outputs.added }}
+      plan: ${{ steps.compare.outputs.added-matrix }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -13,7 +16,7 @@ jobs:
         run: |
           echo 'node: [{version: 22}, {version: 24, env: dev}]' > old.yml
           echo 'node: [{version: 22}, {env: prod, version: 24}]' > new.yml
-      - uses: ben-bacs/matrix-delta@v1.4.0
+      - uses: ben-bacs/matrix-delta@v1.5.0
         id: objects
         with:
           before: old.yml
@@ -22,7 +25,7 @@ jobs:
           REMOVED: ${{ steps.objects.outputs.removed }}
           SAME: ${{ steps.objects.outputs.unchanged }}
         run: test "$REMOVED" = 1 && test "$SAME" = 1
-      - uses: ben-bacs/matrix-delta@v1.4.0
+      - uses: ben-bacs/matrix-delta@v1.5.0
         id: compare
         with:
           before: dynamic.yml
@@ -30,8 +33,20 @@ jobs:
           before-context: old.json
           after-context: new.json
           max-jobs: 4
+          emit-added-matrix: true
       - env:
           AFTER: ${{ steps.compare.outputs.after }}
           REMOVED: ${{ steps.compare.outputs.removed }}
           ADDED: ${{ steps.compare.outputs.added }}
         run: test "$AFTER" = 4 && test "$REMOVED" = 2 && test "$ADDED" = 2
+  preview:
+    needs: check
+    if: needs.check.outputs.count != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJSON(needs.check.outputs.plan) }}
+    steps:
+      - env:
+          VERSION: ${{ matrix.node }}
+          COUNT: ${{ strategy.job-total }}
+        run: test "$VERSION" = 24 && test "$COUNT" = 2
