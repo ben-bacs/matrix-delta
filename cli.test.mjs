@@ -60,3 +60,40 @@ test("snippet mode stays compatible", () => {
   assert.equal(r.status, 0);
   assert.equal(JSON.parse(r.stdout).removed.length, 2);
 });
+const report = (...args) =>
+  spawnSync(process.execPath, ["cli.mjs", "before.yml", "after.yml", ...args], {
+    encoding: "utf8",
+  });
+test("budget equality passes and JSON stays compatible", () => {
+  const r = report("--max-jobs", "5");
+  assert.equal(r.status, 0);
+  assert.equal(JSON.parse(r.stdout).added.length, 3);
+});
+test("budget and removal failures appear together in Markdown", () => {
+  const r = report(
+    "--max-jobs",
+    "4",
+    "--format",
+    "markdown",
+    "--fail-on-removal",
+  );
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /4 → 5 jobs/);
+  assert.match(
+    r.stdout,
+    /2 configurations removed, 5 jobs exceed the budget of 4/,
+  );
+  assert.match(r.stdout, /    removed /);
+});
+test("invalid options never emit a report", () => {
+  for (const args of [
+    ["--max-jobs", "-1"],
+    ["--max-jobs", "1.5"],
+    ["--format", "html"],
+    ["--max-jobs", "0", "--max-jobs", "1"],
+  ]) {
+    const r = report(...args);
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, "");
+  }
+});

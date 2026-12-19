@@ -29,7 +29,17 @@ npm ci
 node cli.mjs before.yml after.yml
 ```
 
-For a CI guard, run `node cli.mjs before.yml after.yml --fail-on-removal`. Both modes print JSON with added, removed and unchanged arrays. Success returns 0. The guard returns 1 for any removed configuration, including intentional replacements. Invalid input returns 2.
+For a CI guard, run `node cli.mjs before.yml after.yml --fail-on-removal`. By default both modes print JSON with added, removed and unchanged arrays. Success returns 0. The guard returns 1 for any removed configuration, including intentional replacements. Invalid input returns 2.
+
+## Set a job budget
+
+In a GitHub Actions Bash step after installing dependencies, append the review to the [job summary](https://docs.github.com/en/actions/reference/workflows-and-actions/variables) and fail if the proposed count exceeds your budget.
+
+```sh
+node cli.mjs before.yml after.yml --max-jobs 16 --format markdown >> "$GITHUB_STEP_SUMMARY"
+```
+
+`--max-jobs N` accepts a nonnegative integer. Equality passes. Combine with `--fail-on-removal` to check both conditions. A failed guard returns 1 after printing the report. JSON remains the default. Markdown lists removals first and caps details at 50 changes or 32,000 characters. [GitHub limits a matrix to 256 jobs](https://docs.github.com/en/actions/reference/limits). This budget measures job count, not runtime or cost.
 
 ## Compare workflow revisions
 
