@@ -9,6 +9,7 @@ for (const file of [
   "dist/yaml-license.txt",
   "LICENSE",
   "before.yml",
+  "required.yml",
   "after.yml",
   "dynamic.yml",
   "old.json",

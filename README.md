@@ -14,6 +14,23 @@ The included [before](before.yml) and [after](after.yml) examples grow from four
 | − Removed | ubuntu-latest | 20 |
 | − Removed | windows-latest | 20 |
 
+## Protect required configurations
+
+Retiring Node 20? Keep the two Node 24 combinations you still support in [required.yml](https://github.com/ben-bacs/matrix-delta/blob/v1.6.0/required.yml).
+
+```yaml
+- os: ubuntu-latest
+  node: 24
+- os: windows-latest
+  node: 24
+```
+
+Run `node cli.mjs before.yml after.yml --require required.yml`. The example passes despite losing two Node 20 jobs. Reverse the files and it reports both missing configurations and exits 1. Invalid requirements exit 2. Try **Required coverage → Try coverage example** in the browser for an editable example with one missing rule.
+
+For the workflow below, commit the file to your base branch first, then add `require: baseline/required.yml` under the Action’s `with`. Reading from the baseline keeps proposed policy edits out of the comparison. Use `fail-on-removal: true` as well if every existing configuration must remain.
+
+Each rule matches a single proposed job after expansion. Extra fields are allowed, types must match and object values must match in full. One job can satisfy multiple rules. Supply 1–256 nonempty mappings in static YAML up to 32,768 characters. The Action emits a `missing` count when enabled. JSON adds `coverage.required` and `coverage.missing`. Markdown shows the first 20 missing rules.
+
 ## GitHub Action
 
 Add this as `.github/workflows/matrix-review.yml`. Replace `ci.yml` and `test` with an existing workflow and matrix job ID. The read-only check compares the PR base with GitHub’s proposed merge and posts a summary on the run. It needs no npm install or comment permissions.
@@ -36,7 +53,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: baseline
           persist-credentials: false
-      - uses: ben-bacs/matrix-delta@v1.5.0
+      - uses: ben-bacs/matrix-delta@v1.6.0
         id: delta
         with:
           before: baseline/.github/workflows/ci.yml
@@ -75,7 +92,7 @@ Then add this job under `jobs`. For a matrix with a `node` key, it prints each n
         run: printf 'New Node configuration %s\\n' "$VERSION"
 ```
 
-The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.5.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
+The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.6.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
 
 ## Paired settings
 
