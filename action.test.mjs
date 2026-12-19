@@ -67,3 +67,12 @@ test("enforce row and byte limits without truncation", () => {
   assert.throws(() => addedMatrix(Array(257).fill({ x: 1 })), /256/);
   assert.throws(() => addedMatrix([{ x: "é".repeat(33000) }]), /64 KiB/);
 });
+test("Action emits missing count and reports failed requirements", (t) => {
+  const r = check(t, {
+    INPUT_REQUIRE: "required.yml",
+    INPUT_AFTER: "before.yml",
+  });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.counts(), /missing=2/);
+  assert.match(r.report(), /0 of 2 matched/);
+});

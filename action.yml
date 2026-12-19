@@ -26,11 +26,16 @@ inputs:
   fail-on-removal:
     description: Fail if any configuration disappears
     required: false
+  require:
+    description: Path to YAML list of required configurations in the proposed matrix
+    required: false
   emit-added-matrix:
     description: Emit added configurations as JSON for a downstream matrix
     required: false
     default: 'false'
 outputs:
+  missing:
+    description: Number of unmatched requirements when require is provided
   added-matrix:
     description: Opt-in include matrix as JSON. Skip downstream jobs when added is zero.
   before:

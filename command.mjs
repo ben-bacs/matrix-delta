@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { expand, compare } from "./matrix.mjs";
+import { expand, compare, coverage, coverageReport } from "./matrix.mjs";
 
 import { snapshot } from "./resolve.mjs";
 function load(path, job, contextFile) {
@@ -34,7 +34,7 @@ export function run(args, write = (message) => console.log(message)) {
   let job,
     guard = false;
   const usage =
-    "Usage: node cli.mjs before.yml after.yml [--job NAME] [--before-context FILE] [--after-context FILE] [--max-jobs N] [--format json|markdown] [--fail-on-removal]";
+    "Usage: node cli.mjs before.yml after.yml [--job NAME] [--before-context FILE] [--after-context FILE] [--require FILE] [--max-jobs N] [--format json|markdown] [--fail-on-removal]";
   while (args.length) {
     const arg = args.shift();
     if (arg === "--help" && process.argv.length === 3) {
@@ -49,7 +49,9 @@ export function run(args, write = (message) => console.log(message)) {
     } else if (arg === "--format" && !format) {
       format = args.shift();
       if (!["json", "markdown"].includes(format)) throw Error(usage);
-    } else if (["--before-context", "--after-context"].includes(arg)) {
+    } else if (
+      ["--before-context", "--after-context", "--require"].includes(arg)
+    ) {
       if (contexts[arg] || !args.length || args[0].startsWith("--"))
         throw Error(usage);
       contexts[arg] = args.shift();
@@ -69,6 +71,21 @@ export function run(args, write = (message) => console.log(message)) {
   const after = diff.added.length + diff.unchanged.length;
   const before = diff.removed.length + diff.unchanged.length;
   const problems = [];
+  const file = contexts["--require"];
+  if (file !== undefined) {
+    try {
+      diff.coverage = coverage(
+        [...diff.added, ...diff.unchanged],
+        readFileSync(file, "utf8"),
+      );
+    } catch (error) {
+      throw Error("Requirements " + file + " — " + error.message);
+    }
+    if (diff.coverage.missing.length)
+      problems.push(
+        diff.coverage.missing.length + " required configurations missing",
+      );
+  }
   if (guard && diff.removed.length)
     problems.push(diff.removed.length + " configurations removed");
   if (after > limit)
@@ -89,6 +106,7 @@ export function run(args, write = (message) => console.log(message)) {
         " unchanged",
       "",
     ];
+    if (diff.coverage) lines.push(coverageReport(diff.coverage), "");
     if (after > 256)
       lines.push("Proposed matrix exceeds the GitHub limit of 256 jobs.", "");
     if (problems.length)
@@ -114,6 +132,7 @@ export function run(args, write = (message) => console.log(message)) {
         added: diff.added.length,
         removed: diff.removed.length,
         unchanged: diff.unchanged.length,
+        ...(diff.coverage ? { missing: diff.coverage.missing.length } : {}),
       },
       diff.added,
     );
