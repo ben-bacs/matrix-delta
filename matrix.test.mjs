@@ -54,3 +54,39 @@ for (const input of [
   test("reject " + input.slice(0, 10), () =>
     assert.throws(() => expand(input)),
   );
+test("object axes keep paired settings across the product", () => {
+  const jobs = expand(
+    "os: [linux, windows]\nnode: [{version: 20}, {version: 22, env: debug}]",
+  );
+  assert.equal(jobs.length, 4);
+  assert.deepEqual(jobs[3], {
+    os: "windows",
+    node: { version: 22, env: "debug" },
+  });
+});
+test("nested key order, types and duplicate counts", () => {
+  const a = { node: { x: 1, y: true } },
+    b = { node: { y: true, x: 1 } },
+    c = { node: { x: "1", y: true } };
+  assert.deepEqual(compare([a, a], [b, c]), {
+    added: [c],
+    removed: [a],
+    unchanged: [b],
+  });
+});
+test("match entire objects in both rule lists", () => {
+  const jobs = expand(
+    "node: [{x: 1, y: 2}, {x: 2}]\nexclude: [{node: {y: 2, x: 1}}]\ninclude: [{node: {x: 2}, fast: true}]",
+  );
+  assert.deepEqual(jobs, [{ node: { x: 2 }, fast: true }]);
+});
+test("context objects and unsupported deeper shapes", () => {
+  assert.deepEqual(
+    expand("node: ${{ inputs.versions }}", {
+      inputs: { versions: [{ version: 24 }] },
+    }),
+    [{ node: { version: 24 } }],
+  );
+  for (const source of ["x: [{a: [1]}]", "x: [{a: {b: 1}}]", "x: [{a: null}]"])
+    assert.throws(() => expand(source));
+});

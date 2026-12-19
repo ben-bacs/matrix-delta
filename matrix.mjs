@@ -3,8 +3,23 @@ import { parse } from "yaml";
 const map = (x) => x && typeof x === "object" && !Array.isArray(x);
 const scalar = (x) =>
   ["string", "boolean"].includes(typeof x) || Number.isFinite(x);
+const validValue = (x) =>
+  scalar(x) ||
+  (map(x) && Object.keys(x).length > 0 && Object.values(x).every(scalar));
+const canonical = (x) =>
+  map(x)
+    ? Object.fromEntries(
+        Object.keys(x)
+          .sort()
+          .map((key) => [key, canonical(x[key])]),
+      )
+    : x;
+const id = (x) => JSON.stringify(canonical(x));
+const equal = (x, y) => x === y || (map(x) && map(y) && id(x) === id(y));
 const matches = (row, rule) =>
-  Object.keys(rule).every((k) => Object.hasOwn(row, k) && row[k] === rule[k]);
+  Object.keys(rule).every(
+    (k) => Object.hasOwn(row, k) && equal(row[k], rule[k]),
+  );
 export function expand(source, context = {}) {
   if (source.length > 32768)
     throw Error("Use matrix YAML up to 32768 characters.");
@@ -27,10 +42,12 @@ export function expand(source, context = {}) {
       rules.length > 256 ||
       !rules.every(
         (r) =>
-          map(r) && Object.keys(r).length && Object.values(r).every(scalar),
+          map(r) && Object.keys(r).length && Object.values(r).every(validValue),
       )
     )
-      throw Error("Use up to 256 nonempty scalar mappings per rule list.");
+      throw Error(
+        "Use up to 256 nonempty mappings with scalar or flat object values per rule list.",
+      );
   }
   for (const rule of exclude)
     for (const key of Object.keys(rule))
@@ -38,10 +55,8 @@ export function expand(source, context = {}) {
   let rows = keys.length ? [{}] : [];
   for (const key of keys) {
     const values = axes[key];
-    if (!Array.isArray(values) || !values.length || !values.every(scalar))
-      throw Error(
-        key + " needs a nonempty list of strings, numbers or booleans.",
-      );
+    if (!Array.isArray(values) || !values.length || !values.every(validValue))
+      throw Error(key + " needs a nonempty list of scalars or flat objects.");
     if (rows.length * values.length > 4096)
       throw Error("Preview limited to 4096 candidate jobs.");
     rows = rows.flatMap((row) =>
@@ -52,7 +67,7 @@ export function expand(source, context = {}) {
   const extras = [];
   for (const rule of include) {
     const targets = rows.filter((row) =>
-      keys.every((k) => !Object.hasOwn(rule, k) || row[k] === rule[k]),
+      keys.every((k) => !Object.hasOwn(rule, k) || equal(row[k], rule[k])),
     );
     if (!targets.length) extras.push(rule);
     for (const row of targets)
@@ -67,7 +82,7 @@ export function expand(source, context = {}) {
 }
 export function compare(before, after) {
   const result = { added: [], removed: [], unchanged: [] };
-  const id = (row) => JSON.stringify(row, Object.keys(row).sort());
+
   const counts = new Map();
   for (const row of before) counts.set(id(row), (counts.get(id(row)) || 0) + 1);
   for (const row of after) {
