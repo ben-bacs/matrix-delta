@@ -1,0 +1,41 @@
+name: Matrix observations
+on: workflow_dispatch
+permissions: {}
+jobs:
+  standalone:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {platform: linux, version: 20}
+          - {platform: windows, version: 22}
+    steps:
+      - env:
+          ROW: ${{ toJSON(matrix) }}
+        run: echo "OBSERVED standalone $(jq -c . <<< "$ROW")"
+  restore:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        platform: [linux, windows]
+        version: [20, 22]
+        exclude:
+          - platform: windows
+        include:
+          - {platform: windows, version: 22}
+    steps:
+      - env:
+          ROW: ${{ toJSON(matrix) }}
+        run: echo "OBSERVED restore $(jq -c . <<< "$ROW")"
+  overlay:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        fruit: [apple, pear]
+        include:
+          - color: green
+          - {fruit: apple, color: red}
+    steps:
+      - env:
+          ROW: ${{ toJSON(matrix) }}
+        run: echo "OBSERVED overlay $(jq -c . <<< "$ROW")"
