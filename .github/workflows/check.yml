@@ -14,7 +14,18 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: npm run bundle && git diff --exit-code -- action/index.cjs
       - run: node --test
+      - uses: ./
+        id: matrix
+        with:
+          before: before.yml
+          after: after.yml
+          max-jobs: 5
+      - run: test "$ADDED" = 3 && test "$REMOVED" = 2
+        env:
+          ADDED: ${{ steps.matrix.outputs.added }}
+          REMOVED: ${{ steps.matrix.outputs.removed }}
       - run: npm run build
       - run: node smoke.mjs
       - uses: actions/upload-pages-artifact@v5.0.1

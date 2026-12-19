@@ -6,7 +6,8 @@
   "version": "1.2.0",
   "scripts": {
     "test": "node --test",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "bundle": "esbuild action.mjs --bundle --platform=node --minify --outfile=action/index.cjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
