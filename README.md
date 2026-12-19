@@ -1,6 +1,6 @@
 # Matrix Delta
 
-[Open the live diff](https://ben-bacs.github.io/matrix-delta/) · [CI runs](https://github.com/ben-bacs/matrix-delta/actions) · [Report a mismatch](https://github.com/ben-bacs/matrix-delta/issues/new)
+[Open the live diff](https://ben-bacs.github.io/matrix-delta/) · [Install the Action](#github-action) · [Offline ZIP](https://github.com/ben-bacs/matrix-delta/releases/latest) · [CI runs](https://github.com/ben-bacs/matrix-delta/actions) · [Report a mismatch](https://github.com/ben-bacs/matrix-delta/issues/new)
 
 A pull request can add a CI job and still lose coverage. Compare two GitHub Actions matrices before pushing, then copy the diff into your review.
 
@@ -13,6 +13,42 @@ The included [before](before.yml) and [after](after.yml) examples grow from four
 | + Added | macos-latest | 24 |
 | − Removed | ubuntu-latest | 20 |
 | − Removed | windows-latest | 20 |
+
+## GitHub Action
+
+Add this as `.github/workflows/matrix-review.yml`. Replace `ci.yml` and `test` with an existing workflow and matrix job ID. The read-only check compares the PR base with GitHub’s proposed merge and posts a summary on the run. It needs no npm install or comment permissions.
+
+```yaml
+name: Review matrix
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: proposed
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: ben-bacs/matrix-delta@v1.3.0
+        id: delta
+        with:
+          before: baseline/.github/workflows/ci.yml
+          after: proposed/.github/workflows/ci.yml
+          job: test
+          max-jobs: 16
+          fail-on-removal: false
+```
+
+Only `before` and `after` are required. Omit `job` for snippets. Use `before-context` and `after-context` for JSON snapshot paths. Keep contexts free of secrets because changed rows appear in the run summary. For production, pin actions to reviewed commit SHAs.
+
+Read counts with `${{ steps.delta.outputs.removed }}`. The five outputs are `before`, `after`, `added`, `removed` and `unchanged`. A budget breach or guarded removal fails the step after writing counts and summary. Missing files or jobs fail the check. Use this for workflows present in both revisions.
 
 ## Browser
 
@@ -78,6 +114,10 @@ Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-job
 - Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
 - The browser accepts workflows up to 524,288 characters. Unlisted expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
 - Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
+
+## Build the offline package
+
+Run `npm ci` and `npm run portable` in a fresh checkout. Zip the contents of `portable/` for the standalone browser and CLI. Run `npm run bundle` after changing Action dependencies or shared code and commit the regenerated `action/index.cjs`. CI checks for drift.
 
 ## Contribute
 

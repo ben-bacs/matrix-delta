@@ -1,0 +1,24 @@
+name: Verify released action
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ben-bacs/matrix-delta@v1.3.0
+        id: compare
+        with:
+          before: dynamic.yml
+          after: dynamic.yml
+          before-context: old.json
+          after-context: new.json
+          max-jobs: 4
+      - env:
+          AFTER: ${{ steps.compare.outputs.after }}
+          REMOVED: ${{ steps.compare.outputs.removed }}
+          ADDED: ${{ steps.compare.outputs.added }}
+        run: test "$AFTER" = 4 && test "$REMOVED" = 2 && test "$ADDED" = 2
