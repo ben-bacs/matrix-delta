@@ -1,4 +1,5 @@
 import { compare, expand } from "./matrix.mjs";
+import { snapshot } from "./resolve.mjs";
 const el = (id) => document.getElementById(id);
 const before = el("before"),
   after = el("after"),
@@ -8,7 +9,8 @@ const before = el("before"),
 let markdown;
 function read(field) {
   try {
-    return expand(field.value);
+    const json = el(field.id + "Context").value.trim();
+    return expand(field.value, json ? snapshot(json) : {});
   } catch (error) {
     throw Error(field.id + " — " + error.message);
   }
@@ -94,11 +96,33 @@ function render() {
   }
 }
 el("swap").onclick = () => {
-  [before.value, after.value] = [after.value, before.value];
+  for (const suffix of ["", "Context"]) {
+    const a = el("before" + suffix),
+      b = el("after" + suffix);
+    [a.value, b.value] = [b.value, a.value];
+  }
   render();
 };
 el("reset").onclick = () => {
-  for (const field of [before, after]) field.value = field.defaultValue;
+  for (const field of document.querySelectorAll("textarea"))
+    field.value = field.defaultValue;
+  el("contexts").open = false;
+  render();
+};
+el("dynamic").onclick = () => {
+  before.value = after.value =
+    "node: ${{ fromJSON(needs.plan.outputs.versions) }}\nos: [linux, windows]";
+  for (const [side, versions] of [
+    ["before", [20, 22]],
+    ["after", [22, 24, 26]],
+  ]) {
+    el(side + "Context").value = JSON.stringify(
+      { needs: { plan: { outputs: { versions: JSON.stringify(versions) } } } },
+      null,
+      2,
+    );
+  }
+  el("contexts").open = true;
   render();
 };
 copy.onclick = async () => {

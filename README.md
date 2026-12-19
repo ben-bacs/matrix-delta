@@ -55,6 +55,8 @@ The CLI reads YAML locally. It never runs workflow steps. Expressions elsewhere 
 
 ## Dynamic matrices
 
+In the [browser](https://ben-bacs.github.io/matrix-delta/), choose **Dynamic example** to compare two simulated runs. Edit the JSON under **Runtime data**. Swap moves each snapshot with its YAML. The CLI example below uses a smaller after snapshot.
+
 Run the same matrix with two sets of upstream outputs.
 
 ```sh
@@ -69,7 +71,7 @@ Only provide the required nonsecret fields. The tool reads no runner contexts au
 
 ## Limitations
 
-This is a static preview. It compares complete matrix objects, including metadata. Changing a label appears as a removal and an addition. Key order is ignored, duplicate jobs count separately and quoted numbers differ from numbers.
+This preview uses only supplied data. It compares complete matrix objects, including metadata. Changing a label appears as a removal and an addition. Key order is ignored, duplicate jobs count separately and quoted numbers differ from numbers.
 
 Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
 
