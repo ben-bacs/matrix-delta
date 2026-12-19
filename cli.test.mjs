@@ -97,3 +97,31 @@ test("invalid options never emit a report", () => {
     assert.equal(r.stdout, "");
   }
 });
+test("workflow mode resolves a selected dynamic axis with two snapshots", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "matrix-job-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "ci.yml");
+  writeFileSync(
+    path,
+    base.replace("[20, 22]", "${{ fromJSON(needs.plan.outputs.versions) }}"),
+  );
+  const r = spawnSync(
+    process.execPath,
+    [
+      "cli.mjs",
+      path,
+      path,
+      "--job",
+      "check",
+      "--before-context",
+      "old.json",
+      "--after-context",
+      "new.json",
+      "--max-jobs",
+      "2",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout).added, [{ node: 24, os: "linux" }]);
+});

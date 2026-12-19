@@ -16,6 +16,10 @@
       Paste the contents of each GitHub Actions
       <code>strategy.matrix</code> block. YAML stays in this tab.
     </p>
+    <div class="examples">
+      <button id="reset">Static example</button>
+      <button id="dynamic">Dynamic example</button>
+    </div>
     <section>
       <label
         >Before<textarea spellcheck="false" id="before">
@@ -31,15 +35,38 @@ include:
     node: 24</textarea>
       </label>
     </section>
+    <details id="contexts">
+      <summary>Runtime data · JSON snapshots</summary>
+      <p>
+        Supply only the fields your matrix reads. Leave blank for static YAML.
+        Omit secrets.
+      </p>
+      <section>
+        <label
+          >Before context<textarea
+            id="beforeContext"
+            spellcheck="false"
+            placeholder="{}"
+          ></textarea>
+        </label>
+        <label
+          >After context<textarea
+            id="afterContext"
+            spellcheck="false"
+            placeholder="{}"
+          ></textarea>
+        </label>
+      </section>
+    </details>
     <nav>
-      <button id="swap">⇄ Swap</button><button id="reset">Load example</button
-      ><button id="copy">Copy PR summary</button>
+      <button id="swap">⇄ Swap</button>
+      <button id="copy">Copy PR summary</button>
     </nav>
     <h2 aria-live="polite" id="summary"></h2>
     <label><input type="checkbox" id="same" /> Show unchanged jobs</label>
     <div id="results"></div>
     <footer>
-      Static scalar values only. Expressions and nested objects are unsupported.
+      Use dotted paths or fromJSON with local snapshots. No workflow code runs.
       <a href="https://github.com/ben-bacs/matrix-delta#limitations"
         >Limits & CLI ↗</a
       >

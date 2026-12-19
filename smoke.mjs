@@ -22,6 +22,23 @@ try {
     await page.fill("#before", "bad: [");
     assert.equal(await page.innerText("#results"), "");
     assert(await page.isDisabled("#copy"));
+    await page.click("#dynamic");
+    assert.match(
+      await page.innerText("#summary"),
+      /4 → 6 jobs · 4 added · 2 removed/,
+    );
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    await page.click("#swap");
+    assert.match(await page.innerText("#summary"), /6 → 4/);
+    await page.fill("#afterContext", "{");
+    assert.match(await page.innerText("#summary"), /Invalid context JSON/);
+    assert.equal(await page.innerText("#results"), "");
+    assert(await page.isDisabled("#copy"));
+    await page.click("#reset");
+    assert.match(await page.innerText("#summary"), /4 → 5 jobs/);
     console.log("Passed", width);
   }
 } finally {
