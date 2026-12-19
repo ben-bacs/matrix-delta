@@ -1,5 +1,6 @@
 import { compare, expand } from "./matrix.mjs";
 import { snapshot } from "./resolve.mjs";
+import { parse } from "yaml";
 const el = (id) => document.getElementById(id);
 const before = el("before"),
   after = el("after"),
@@ -7,10 +8,51 @@ const before = el("before"),
   results = el("results"),
   summary = el("summary");
 let markdown;
-function read(field) {
+const picker = el("job");
+function discover() {
+  const previous = picker.value;
+  const docs = new Map(),
+    ids = new Set();
+  for (const field of [before, after]) {
+    if (field.value.length > 524288)
+      throw Error(field.id + " — Workflow exceeds 512 KiB");
+    let doc;
+    try {
+      doc = parse(field.value, {
+        stringKeys: true,
+        maxAliasCount: 0,
+        prettyErrors: false,
+      });
+    } catch (error) {
+      throw Error(field.id + " — " + error.message);
+    }
+    if (doc?.jobs && typeof doc.jobs === "object" && !Array.isArray(doc.jobs)) {
+      docs.set(field, doc.jobs);
+      for (const [name, job] of Object.entries(doc.jobs)) {
+        if (job?.strategy?.matrix != null) ids.add(name);
+      }
+    }
+  }
+  el("jobRow").hidden = !docs.size;
+  picker.replaceChildren(...Array.from(ids, (name) => new Option(name, name)));
+  if (ids.has(previous)) picker.value = previous;
+  if (docs.size && !ids.size)
+    throw Error("No strategy.matrix found in the workflow.");
+  return docs;
+}
+function read(field, docs) {
   try {
     const json = el(field.id + "Context").value.trim();
-    return expand(field.value, json ? snapshot(json) : {});
+    let source = field.value;
+    if (docs.has(field)) {
+      const jobs = docs.get(field),
+        id = picker.value;
+      if (!Object.hasOwn(jobs, id)) throw Error("Missing job " + id);
+      const matrix = jobs[id]?.strategy?.matrix;
+      if (matrix == null) throw Error("Missing strategy.matrix for " + id);
+      source = JSON.stringify(matrix);
+    }
+    return expand(source, json ? snapshot(json) : {});
   } catch (error) {
     throw Error(field.id + " — " + error.message);
   }
@@ -20,8 +62,9 @@ function render() {
   copy.disabled = true;
   copy.textContent = "Copy PR summary";
   try {
-    const a = read(before),
-      b = read(after),
+    const docs = discover();
+    const a = read(before, docs),
+      b = read(after, docs),
       diff = compare(a, b);
     const title =
       a.length +
@@ -82,7 +125,9 @@ function render() {
           : "Both matrices generate zero jobs.",
       );
     markdown =
-      "### CI matrix\n\n" +
+      "### CI matrix" +
+      (docs.size && /^[\w-]+$/.test(picker.value) ? " · " + picker.value : "") +
+      "\n\n" +
       summary.textContent +
       "\n\n" +
       visible
@@ -123,6 +168,33 @@ el("dynamic").onclick = () => {
     );
   }
   el("contexts").open = true;
+  render();
+};
+el("workflow").onclick = () => {
+  const example = `name: CI
+on: push
+jobs:
+  tests:
+    strategy:
+      matrix:
+        node: [20, 22]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${"\${{ matrix.node }}"}"
+  lint:
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+    runs-on: \${{ matrix.os }}
+    steps:
+      - run: echo lint`;
+  before.value = example;
+  after.value = example
+    .replace("[20, 22]", "[22, 24]")
+    .replace("[ubuntu-latest]", "[ubuntu-latest, windows-latest]");
+  el("beforeContext").value = el("afterContext").value = "";
+  el("contexts").open = false;
+  picker.value = "";
   render();
 };
 copy.onclick = async () => {

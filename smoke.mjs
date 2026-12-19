@@ -39,6 +39,22 @@ try {
     assert(await page.isDisabled("#copy"));
     await page.click("#reset");
     assert.match(await page.innerText("#summary"), /4 → 5 jobs/);
+    await page.click("#workflow");
+    assert.match(
+      await page.innerText("#summary"),
+      /2 → 2 jobs · 1 added · 1 removed/,
+    );
+    await page.selectOption("#job", "lint");
+    assert.match(await page.innerText("#summary"), /1 → 2 jobs/);
+    await page.click("#swap");
+    assert.match(await page.innerText("#summary"), /2 → 1 jobs/);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    await page.fill("#after", "jobs: {test: {}}");
+    assert.match(await page.innerText("#summary"), /Missing job lint/);
+    assert(await page.isDisabled("#copy"));
     console.log("Passed", width);
   }
 } finally {

@@ -16,7 +16,7 @@ The included [before](before.yml) and [after](after.yml) examples grow from four
 
 ## Browser
 
-Paste only the mapping **inside** each `strategy.matrix`. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. The table displays up to 200 rows.
+Paste complete workflow files and select a matrix job by ID, or paste the mappings inside `strategy.matrix`. Choose **Workflow** to try a multi-job example. A missing job is reported explicitly. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. The table displays up to 200 rows.
 
 ## CLI
 
@@ -76,7 +76,7 @@ This preview uses only supplied data. It compares complete matrix objects, inclu
 Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
 
 - Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
-- The browser accepts snippets only. Unlisted expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
+- The browser accepts workflows up to 524,288 characters. Unlisted expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
 - Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
 
 ## Contribute

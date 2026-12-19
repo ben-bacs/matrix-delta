@@ -158,7 +158,26 @@ footer {
     margin-left: 0;
   }
 }
+#jobRow:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: #3337a8;
+  font-weight: 650;
+}
+#job {
+  min-width: 0;
+  max-width: 65%;
+  padding: 7px 12px;
+  border: 1px solid #ccd5e5;
+  border-radius: 6px;
+  font:
+    15px Consolas,
+    monospace;
+}
 .examples {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
   margin: 0 0 14px;
