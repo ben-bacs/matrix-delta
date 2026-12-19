@@ -13,13 +13,18 @@
   <main>
     <h1>What changed in CI?</h1>
     <p>
-      Paste the contents of each GitHub Actions
-      <code>strategy.matrix</code> block. YAML stays in this tab.
+      Paste two GitHub Actions workflows or
+      <code>strategy.matrix</code> snippets. YAML stays in this tab.
     </p>
     <div class="examples">
-      <button id="reset">Static example</button>
+      <button id="reset">Static</button>
       <button id="dynamic">Dynamic example</button>
+      <button id="workflow">Workflow</button>
     </div>
+    <label id="jobRow" hidden
+      >Matrix job
+      <select id="job"></select
+    ></label>
     <section>
       <label
         >Before<textarea spellcheck="false" id="before">
