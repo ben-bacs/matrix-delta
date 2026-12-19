@@ -1,0 +1,42 @@
+name: Matrix Delta
+description: Compare two Actions matrices, summarize coverage changes and enforce job budgets
+author: ben-bacs
+branding:
+  icon: grid
+  color: blue
+inputs:
+  before:
+    description: Baseline YAML path
+    required: true
+  after:
+    description: Proposed YAML path
+    required: true
+  job:
+    description: Job ID for complete workflow files
+    required: false
+  before-context:
+    description: Baseline JSON snapshot path
+    required: false
+  after-context:
+    description: Proposed JSON snapshot path
+    required: false
+  max-jobs:
+    description: Maximum proposed jobs
+    required: false
+  fail-on-removal:
+    description: Fail if any configuration disappears
+    required: false
+outputs:
+  before:
+    description: Job count (before)
+  after:
+    description: Job count (after)
+  added:
+    description: Job count (added)
+  removed:
+    description: Job count (removed)
+  unchanged:
+    description: Job count (unchanged)
+runs:
+  using: node24
+  main: action/index.cjs
