@@ -61,3 +61,9 @@ For a mismatch, include minimal sanitized YAML, expected rows and actual output.
 
 [MIT](LICENSE)
 
+
+## Verify against GitHub Actions
+
+The [manual workflow](.github/workflows/observe.yml) uses fixed examples with no repository checkout. The [initial run](https://github.com/ben-bacs/matrix-delta/actions/runs/50512437298) produced seven rows across include-only, reintroduced exclusions and overlapping metadata. Offline tests compare complete rows with duplicate counts regardless of scheduling order. These cases cover a subset of GitHub behavior.
+
+To refresh with an authenticated GitHub CLI, run `gh workflow run observe.yml` on main. Find the run ID with `gh run list -w observe.yml`. After it succeeds run `node capture.mjs RUN_ID`, inspect the observed.json diff and run `npm test`. Commit the sanitized rows and source URL together. Investigate any discrepancy before accepting new expectations.
