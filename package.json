@@ -5,10 +5,12 @@
   "name": "matrix-delta",
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build": "node build.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
     "prettier": "3.10.3"
   }
 }

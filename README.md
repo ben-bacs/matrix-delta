@@ -1,2 +1,50 @@
-# matrix-delta
-Review GitHub Actions matrix changes before pushing. Compare static YAML locally in your browser or CLI.
+# Matrix Delta
+
+[Open the live diff](https://ben-bacs.github.io/matrix-delta/) · [CI runs](https://github.com/ben-bacs/matrix-delta/actions) · [Report a mismatch](https://github.com/ben-bacs/matrix-delta/issues/new)
+
+A pull request can add a CI job and still lose coverage. Compare two GitHub Actions matrices before pushing, then copy the diff into your review.
+
+The included [before](before.yml) and [after](after.yml) examples grow from four jobs to five. Both Node 20 checks disappear.
+
+| Change | os | node |
+| --- | --- | --- |
+| + Added | ubuntu-latest | 24 |
+| + Added | windows-latest | 24 |
+| + Added | macos-latest | 24 |
+| − Removed | ubuntu-latest | 20 |
+| − Removed | windows-latest | 20 |
+
+## Browser
+
+Paste only the mapping **inside** each `strategy.matrix`. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. The table displays up to 200 rows.
+
+## CLI
+
+With Node 24 and npm installed, run
+
+```sh
+git clone https://github.com/ben-bacs/matrix-delta.git
+cd matrix-delta
+npm ci
+node cli.mjs before.yml after.yml
+```
+
+For a CI guard, run `node cli.mjs before.yml after.yml --fail-on-removal`. Both modes print JSON with added, removed and unchanged arrays. Success returns 0. The guard returns 1 for any removed configuration, including intentional replacements. Invalid input returns 2.
+
+## Limitations
+
+This is a static preview. It compares complete matrix objects, including metadata. Changing a label appears as a removal and an addition. Key order is ignored, duplicate jobs count separately and quoted numbers differ from numbers.
+
+Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
+
+- Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
+- Full workflows, expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
+- Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
+
+## Contribute
+
+Run `npm test` for engine fixtures. Run `npm run build` and open `dist/index.html` to preview locally. With Chrome installed, run `node smoke.mjs` for desktop and mobile checks. GitHub Actions runs these checks and deploys passing main builds to Pages.
+
+For a mismatch, include minimal sanitized YAML, expected rows and actual output. Add a regression case in matrix.test.mjs when submitting a fix.
+
+[MIT](LICENSE)
