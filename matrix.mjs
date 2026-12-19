@@ -1,19 +1,21 @@
+import { resolve } from "./resolve.mjs";
 import { parse } from "yaml";
 const map = (x) => x && typeof x === "object" && !Array.isArray(x);
 const scalar = (x) =>
   ["string", "boolean"].includes(typeof x) || Number.isFinite(x);
 const matches = (row, rule) =>
   Object.keys(rule).every((k) => Object.hasOwn(row, k) && row[k] === rule[k]);
-export function expand(source) {
-  if (source.length > 32768 || source.includes("${{"))
-    throw Error(
-      "Use static matrix YAML under 32 KiB. Resolve expressions first.",
-    );
-  const data = parse(source, {
-    maxAliasCount: 0,
-    stringKeys: true,
-    prettyErrors: false,
-  });
+export function expand(source, context = {}) {
+  if (source.length > 32768)
+    throw Error("Use matrix YAML up to 32768 characters.");
+  const data = resolve(
+    parse(source, {
+      maxAliasCount: 0,
+      stringKeys: true,
+      prettyErrors: false,
+    }),
+    context,
+  );
   if (!map(data)) throw Error("Paste the mapping inside strategy.matrix.");
   const { include = [], exclude = [], ...axes } = data;
   const keys = Object.keys(axes);
