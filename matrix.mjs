@@ -1,0 +1,82 @@
+import { parse } from "yaml";
+const map = (x) => x && typeof x === "object" && !Array.isArray(x);
+const scalar = (x) =>
+  ["string", "boolean"].includes(typeof x) || Number.isFinite(x);
+const matches = (row, rule) =>
+  Object.keys(rule).every((k) => Object.hasOwn(row, k) && row[k] === rule[k]);
+export function expand(source) {
+  if (source.length > 32768 || source.includes("${{"))
+    throw Error(
+      "Use static matrix YAML under 32 KiB. Resolve expressions first.",
+    );
+  const data = parse(source, {
+    maxAliasCount: 0,
+    stringKeys: true,
+    prettyErrors: false,
+  });
+  if (!map(data)) throw Error("Paste the mapping inside strategy.matrix.");
+  const { include = [], exclude = [], ...axes } = data;
+  const keys = Object.keys(axes);
+  if (keys.length > 32 || (!keys.length && !include.length))
+    throw Error("Provide 1–32 axes or an include list.");
+  for (const rules of [include, exclude]) {
+    if (
+      !Array.isArray(rules) ||
+      rules.length > 256 ||
+      !rules.every(
+        (r) =>
+          map(r) && Object.keys(r).length && Object.values(r).every(scalar),
+      )
+    )
+      throw Error("Use up to 256 nonempty scalar mappings per rule list.");
+  }
+  for (const rule of exclude)
+    for (const key of Object.keys(rule))
+      if (!keys.includes(key)) throw Error("Unknown exclusion axis " + key);
+  let rows = keys.length ? [{}] : [];
+  for (const key of keys) {
+    const values = axes[key];
+    if (!Array.isArray(values) || !values.length || !values.every(scalar))
+      throw Error(
+        key + " needs a nonempty list of strings, numbers or booleans.",
+      );
+    if (rows.length * values.length > 4096)
+      throw Error("Preview limited to 4096 candidate jobs.");
+    rows = rows.flatMap((row) =>
+      values.map((value) => ({ ...row, [key]: value })),
+    );
+  }
+  rows = rows.filter((row) => !exclude.some((rule) => matches(row, rule)));
+  const extras = [];
+  for (const rule of include) {
+    const targets = rows.filter((row) =>
+      keys.every((k) => !Object.hasOwn(rule, k) || row[k] === rule[k]),
+    );
+    if (!targets.length) extras.push(rule);
+    for (const row of targets)
+      for (const [key, value] of Object.entries(rule))
+        Object.defineProperty(row, key, {
+          value,
+          enumerable: true,
+          configurable: true,
+        });
+  }
+  return rows.concat(extras);
+}
+export function compare(before, after) {
+  const result = { added: [], removed: [], unchanged: [] };
+  const id = (row) => JSON.stringify(row, Object.keys(row).sort());
+  const counts = new Map();
+  for (const row of before) counts.set(id(row), (counts.get(id(row)) || 0) + 1);
+  for (const row of after) {
+    const n = counts.get(id(row));
+    if (n) counts.set(id(row), n - 1);
+    result[n ? "unchanged" : "added"].push(row);
+  }
+  for (const row of before)
+    if (counts.get(id(row))) {
+      result.removed.push(row);
+      counts.set(id(row), counts.get(id(row)) - 1);
+    }
+  return result;
+}
