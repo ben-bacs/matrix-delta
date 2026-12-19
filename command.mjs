@@ -106,13 +106,17 @@ export function run(args, write = (message) => console.log(message)) {
     }
     if (count < diff.added.length + diff.removed.length)
       lines.push("", "Summary truncated. Use JSON for all changes.");
-    write(lines.join("\n"), {
-      before,
-      after,
-      added: diff.added.length,
-      removed: diff.removed.length,
-      unchanged: diff.unchanged.length,
-    });
+    write(
+      lines.join("\n"),
+      {
+        before,
+        after,
+        added: diff.added.length,
+        removed: diff.removed.length,
+        unchanged: diff.unchanged.length,
+      },
+      diff.added,
+    );
   } else console.log(JSON.stringify(diff, null, 2));
   if (problems.length) {
     console.error(problems.join(", "));

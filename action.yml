@@ -26,7 +26,13 @@ inputs:
   fail-on-removal:
     description: Fail if any configuration disappears
     required: false
+  emit-added-matrix:
+    description: Emit added configurations as JSON for a downstream matrix
+    required: false
+    default: 'false'
 outputs:
+  added-matrix:
+    description: Opt-in include matrix as JSON. Skip downstream jobs when added is zero.
   before:
     description: Job count (before)
   after:
