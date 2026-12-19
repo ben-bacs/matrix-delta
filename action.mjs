@@ -1,3 +1,4 @@
+import { addedMatrix } from "./added.mjs";
 import { run } from "./command.mjs";
 import { appendFileSync } from "node:fs";
 const input = (key) => process.env["INPUT_" + key.toUpperCase()]?.trim();
@@ -16,7 +17,15 @@ try {
   if (!["true", "false"].includes(guard))
     throw Error("fail-on-removal must be true or false");
   if (guard === "true") args.push("--fail-on-removal");
-  run([...args, "--format", "markdown"], (report, counts) => {
+  const emit = input("emit-added-matrix") || "false";
+  if (!["true", "false"].includes(emit))
+    throw Error("emit-added-matrix must be true or false");
+  run([...args, "--format", "markdown"], (report, counts, rows) => {
+    if (emit === "true")
+      appendFileSync(
+        process.env.GITHUB_OUTPUT,
+        "added-matrix=" + JSON.stringify(addedMatrix(rows)) + "\n",
+      );
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + "\n");
     for (const [k, n] of Object.entries(counts))
       appendFileSync(process.env.GITHUB_OUTPUT, k + "=" + n + "\n");

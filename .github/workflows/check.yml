@@ -7,6 +7,9 @@ permissions:
   contents: read
 jobs:
   test:
+    outputs:
+      plan: ${{ steps.matrix.outputs.added-matrix }}
+      added: ${{ steps.matrix.outputs.added }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -22,6 +25,7 @@ jobs:
           before: before.yml
           after: after.yml
           max-jobs: 5
+          emit-added-matrix: true
       - run: test "$ADDED" = 3 && test "$REMOVED" = 2
         env:
           ADDED: ${{ steps.matrix.outputs.added }}
@@ -33,8 +37,19 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
-  deploy:
+  consume:
     needs: test
+    if: needs.test.outputs.added != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJSON(needs.test.outputs.plan) }}
+    steps:
+      - env:
+          VERSION: ${{ matrix.node }}
+          COUNT: ${{ strategy.job-total }}
+        run: test "$VERSION" = 24 && test "$COUNT" = 3
+  deploy:
+    needs: [test, consume]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

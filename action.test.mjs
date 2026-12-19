@@ -43,3 +43,27 @@ test("action emits summary before failing guard", (t) => {
 });
 test("action rejects invalid guard", (t) =>
   assert.equal(check(t, { "INPUT_FAIL-ON-REMOVAL": "yes" }).status, 2));
+import { addedMatrix } from "./added.mjs";
+test("emit complete include JSON only on request", (t) => {
+  const r = check(t, { "INPUT_EMIT-ADDED-MATRIX": "true" });
+  assert.equal(r.status, 0, r.stderr);
+  const { include } = JSON.parse(
+    r.counts().split("\n")[0].slice("added-matrix=".length),
+  );
+  assert.deepEqual(
+    include.map((x) => x.node),
+    [24, 24, 24],
+  );
+});
+test("empty delta emits no work", (t) => {
+  const r = check(t, {
+    INPUT_AFTER: "before.yml",
+    "INPUT_EMIT-ADDED-MATRIX": "true",
+  });
+  assert.match(r.counts(), /added-matrix=\{"include":\[\]\}/);
+});
+test("enforce row and byte limits without truncation", () => {
+  assert.equal(addedMatrix(Array(256).fill({ x: 1 })).include.length, 256);
+  assert.throws(() => addedMatrix(Array(257).fill({ x: 1 })), /256/);
+  assert.throws(() => addedMatrix([{ x: "é".repeat(33000) }]), /64 KiB/);
+});
