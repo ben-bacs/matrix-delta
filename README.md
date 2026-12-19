@@ -41,7 +41,21 @@ git show HEAD:.github/workflows/ci.yml > "$previous"
 node /path/to/matrix-delta/cli.mjs "$previous" .github/workflows/ci.yml --job check --fail-on-removal
 ```
 
-The CLI reads YAML locally. It never runs workflow steps. Expressions elsewhere in the workflow are ignored. Missing jobs, missing matrices and dynamic matrices return 2 with file and job context and no JSON output.
+The CLI reads YAML locally. It never runs workflow steps. Expressions elsewhere in the workflow are ignored. Missing jobs, missing matrices and unresolved expressions return 2 with file and job context and no JSON output.
+
+## Dynamic matrices
+
+Run the same matrix with two sets of upstream outputs.
+
+```sh
+node cli.mjs dynamic.yml dynamic.yml --before-context old.json --after-context new.json
+```
+
+The [example](dynamic.yml) reads `${{ fromJSON(needs.plan.outputs.versions) }}`. The [before snapshot](old.json) stores the job output as a JSON string. The [after snapshot](new.json) replaces Node 20 with 24 on both platforms. Combine the flags with `--job` for complete workflows. Supply each side independently. Omitted snapshots are empty.
+
+Use a whole YAML value such as `${{ github.event.client_payload.versions }}` or `${{ fromJSON(inputs.matrix) }}` for a complete matrix, an axis or a rule value. Match key spelling exactly. Supported roots are needs, inputs, vars and github. Dotted identifiers only. No operators, indexing, embedded interpolation, dynamic keys or other functions. Quote expressions inside YAML flow lists.
+
+Only provide the required nonsecret fields. The tool reads no runner contexts automatically and never runs upstream jobs. Values are data and can appear in output. Each context and resolved matrix is limited to 131,072 characters. See [GitHub’s dynamic matrix examples](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations).
 
 ## Limitations
 
@@ -50,7 +64,7 @@ This is a static preview. It compares complete matrix objects, including metadat
 Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
 
 - Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
-- The browser accepts snippets only. Matrix expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
+- The browser accepts snippets only. Unlisted expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
 - Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
 
 ## Contribute

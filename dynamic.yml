@@ -1,0 +1,2 @@
+node: ${{ fromJSON(needs.plan.outputs.versions) }}
+os: [linux, windows]
