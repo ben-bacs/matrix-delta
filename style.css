@@ -176,6 +176,24 @@ footer {
     15px Consolas,
     monospace;
 }
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#filter {
+  flex: 1 1 245px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #a6b3cb;
+  border-radius: 7px;
+  font: 16px system-ui;
+}
+#matches {
+  color: #485875;
+  margin-top: 6px;
+}
 .examples {
   flex-wrap: wrap;
   display: flex;
