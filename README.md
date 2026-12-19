@@ -31,6 +31,18 @@ node cli.mjs before.yml after.yml
 
 For a CI guard, run `node cli.mjs before.yml after.yml --fail-on-removal`. Both modes print JSON with added, removed and unchanged arrays. Success returns 0. The guard returns 1 for any removed configuration, including intentional replacements. Invalid input returns 2.
 
+## Compare workflow revisions
+
+Use the same job ID in both files. For example, from a repository with a job called `check`, compare your working tree with the last commit in Bash.
+
+```sh
+previous=$(mktemp)
+git show HEAD:.github/workflows/ci.yml > "$previous"
+node /path/to/matrix-delta/cli.mjs "$previous" .github/workflows/ci.yml --job check --fail-on-removal
+```
+
+The CLI reads YAML locally. It never runs workflow steps. Expressions elsewhere in the workflow are ignored. Missing jobs, missing matrices and dynamic matrices return 2 with file and job context and no JSON output.
+
 ## Limitations
 
 This is a static preview. It compares complete matrix objects, including metadata. Changing a label appears as a removal and an addition. Key order is ignored, duplicate jobs count separately and quoted numbers differ from numbers.
@@ -38,7 +50,7 @@ This is a static preview. It compares complete matrix objects, including metadat
 Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
 
 - Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
-- Full workflows, expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
+- The browser accepts snippets only. Matrix expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
 - Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
 
 ## Contribute
@@ -48,3 +60,4 @@ Run `npm test` for engine fixtures. Run `npm run build` and open `dist/index.htm
 For a mismatch, include minimal sanitized YAML, expected rows and actual output. Add a regression case in matrix.test.mjs when submitting a fix.
 
 [MIT](LICENSE)
+
