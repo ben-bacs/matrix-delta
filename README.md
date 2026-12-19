@@ -36,7 +36,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: baseline
           persist-credentials: false
-      - uses: ben-bacs/matrix-delta@v1.3.0
+      - uses: ben-bacs/matrix-delta@v1.4.0
         id: delta
         with:
           before: baseline/.github/workflows/ci.yml
@@ -50,9 +50,23 @@ Only `before` and `after` are required. Omit `job` for snippets. Use `before-con
 
 Read counts with `${{ steps.delta.outputs.removed }}`. The five outputs are `before`, `after`, `added`, `removed` and `unchanged`. A budget breach or guarded removal fails the step after writing counts and summary. Missing files or jobs fail the check. Use this for workflows present in both revisions.
 
+## Paired settings
+
+GitHub supports [object-valued axes](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstrategymatrix). These settings produce four jobs. Changing the environment of Node 24 replaces two configurations.
+
+```yaml
+os: [ubuntu-latest, windows-latest]
+node:
+  - version: 22
+  - version: 24
+    env: production
+```
+
+Matrix Delta compares the complete object, ignoring property order and preserving types. Include and exclude rules match an object by all its fields. Partial matches inside objects are unsupported.
+
 ## Browser
 
-Paste complete workflow files and select a matrix job by ID, or paste the mappings inside `strategy.matrix`. Choose **Workflow** to try a multi-job example. A missing job is reported explicitly. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. The table displays up to 200 rows.
+Paste complete workflow files and select a matrix job by ID, or paste the mappings inside `strategy.matrix`. Choose **Workflow** to try a multi-job example. A missing job is reported explicitly. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. Search by platform, key, value or change type. The table displays up to 200 rows. **Export all JSON** downloads the complete comparison, including unchanged jobs and rows hidden by the filter. Share exports only after reviewing their contents.
 
 ## CLI
 
@@ -111,8 +125,8 @@ This preview uses only supplied data. It compares complete matrix objects, inclu
 
 Following [GitHub’s matrix rules](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs), the engine filters partial exclusions before applying ordered includes to surviving original combinations. Extra jobs remain independent.
 
-- Supply YAML 1.2 arrays of strings, booleans or finite numbers. Include-only lists also work. Quote version strings such as "3.10".
-- The browser accepts workflows up to 524,288 characters. Unlisted expressions, aliases and nested values are outside scope. Runner availability, job conditions and billing are not evaluated.
+- Supply YAML 1.2 arrays of strings, booleans, finite numbers or nonempty flat objects containing those scalar types. Include-only lists also work. Quote version strings such as "3.10".
+- The browser accepts workflows up to 524,288 characters. Unlisted expressions, aliases, deeper objects and nested lists are outside scope. Runner availability, job conditions and billing are not evaluated.
 - Each input allows 32,768 characters, 32 axes, 256 entries per rule list and 4,096 combinations before filtering. GitHub limits a matrix to 256 jobs.
 
 ## Build the offline package
