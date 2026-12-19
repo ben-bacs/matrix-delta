@@ -1,4 +1,4 @@
-name: Matrix Delta
+name: Matrix Delta CI
 description: Detect lost GitHub Actions matrix coverage in pull requests, enforce job budgets and summarize changed jobs
 author: ben-bacs
 branding:
