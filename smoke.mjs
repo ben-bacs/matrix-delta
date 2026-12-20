@@ -143,7 +143,10 @@ try {
       width,
     );
     assert(
-      await page.locator("figure img").evaluate((img) => img.naturalWidth > 0),
+      await page.locator("figure img").evaluate(async (img) => {
+        await img.decode();
+        return img.naturalWidth > 0;
+      }),
     );
     await page.click('a[href="node-coverage.html"]');
     assert.equal(
