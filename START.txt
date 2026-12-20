@@ -1,7 +1,8 @@
-Matrix Delta 1.7.0
+Matrix Delta 1.8.0
 
 Extract the ZIP. Open index.html and choose Multiple jobs to compare job IDs.
 Switch to Dynamic inputs for a comparison with simulated upstream outputs.
+Open matrix-diff.html or node-coverage.html for the two offline guides.
 Data stays in the browser. Use only nonsecret inputs.
 
 Run these from the extracted directory with Node 24.
@@ -11,5 +12,4 @@ node matrix-delta.cjs dynamic.yml dynamic.yml --before-context old.json --after-
 
 Use --job NAME with complete workflow files. Exit 1 indicates a failed
 guard. Exit 2 indicates invalid input. For the GitHub Action see
-https://github.com/ben-bacs/matrix-delta/tree/v1.7.0
-
+https://github.com/ben-bacs/matrix-delta/tree/v1.8.0

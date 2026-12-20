@@ -12,13 +12,13 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: ben-bacs/matrix-delta@v1.7.0
+      - uses: ben-bacs/matrix-delta@v1.8.0
         id: covered
         with:
           before: before.yml
           after: after.yml
           require: required.yml
-      - uses: ben-bacs/matrix-delta@v1.7.0
+      - uses: ben-bacs/matrix-delta@v1.8.0
         id: gap
         continue-on-error: true
         with:
@@ -34,7 +34,7 @@ jobs:
         run: |
           echo 'node: [{version: 22}, {version: 24, env: dev}]' > old.yml
           echo 'node: [{version: 22}, {env: prod, version: 24}]' > new.yml
-      - uses: ben-bacs/matrix-delta@v1.7.0
+      - uses: ben-bacs/matrix-delta@v1.8.0
         id: objects
         with:
           before: old.yml
@@ -43,7 +43,7 @@ jobs:
           REMOVED: ${{ steps.objects.outputs.removed }}
           SAME: ${{ steps.objects.outputs.unchanged }}
         run: test "$REMOVED" = 1 && test "$SAME" = 1
-      - uses: ben-bacs/matrix-delta@v1.7.0
+      - uses: ben-bacs/matrix-delta@v1.8.0
         id: compare
         with:
           before: dynamic.yml
@@ -68,4 +68,3 @@ jobs:
           VERSION: ${{ matrix.node }}
           COUNT: ${{ strategy.job-total }}
         run: test "$VERSION" = 24 && test "$COUNT" = 2
-

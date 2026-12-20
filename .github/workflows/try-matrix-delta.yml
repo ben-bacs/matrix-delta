@@ -20,7 +20,7 @@ jobs:
           YAML
       - name: Compare coverage
         id: delta
-        uses: ben-bacs/matrix-delta@v1.7.0
+        uses: ben-bacs/matrix-delta@v1.8.0
         with:
           before: before.yml
           after: after.yml
