@@ -137,6 +137,21 @@ try {
         "",
       ),
     );
+    await page.click('a[href="matrix-diff.html"]');
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    assert(
+      await page.locator("figure img").evaluate((img) => img.naturalWidth > 0),
+    );
+    await page.click('a[href="node-coverage.html"]');
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    await page.click("a.try");
+    assert.match(await page.innerText("#coverage"), /1 of 2/);
     console.log("Passed", width);
   }
 } finally {

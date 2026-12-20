@@ -7,7 +7,14 @@ await build({
   minify: true,
   outfile: "dist/app.js",
 });
-for (const file of ["index.html", "style.css", "preview.png"])
+for (const file of [
+  "index.html",
+  "style.css",
+  "preview.png",
+  "matrix-diff.html",
+  "node-coverage.html",
+  "guide.css",
+])
   copyFileSync(file, "dist/" + file);
 copyFileSync(
   ".github/workflows/try-matrix-delta.yml",
