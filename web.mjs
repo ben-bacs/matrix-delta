@@ -344,6 +344,12 @@ function start() {
   const key = new URLSearchParams(location.hash.slice(1)).get("demo");
   el(demos[Object.hasOwn(demos, key) ? key : "upgrade"][0]).click();
 }
+import starter from "./.github/workflows/try-matrix-delta.yml";
+const sampleLink = document.querySelector("#quickstart a[download]");
+sampleLink.download = "try-matrix-delta.yml";
+sampleLink.href = URL.createObjectURL(
+  new Blob([starter], { type: "application/yaml" }),
+);
 document.oninput = (e) => {
   if (e.target.matches("textarea,select")) edited();
   render();

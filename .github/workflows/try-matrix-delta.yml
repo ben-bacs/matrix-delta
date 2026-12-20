@@ -1,0 +1,32 @@
+name: Try Matrix Delta
+on: workflow_dispatch
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create two sample matrices
+        run: |
+          cat > before.yml <<'YAML'
+          os: [ubuntu-latest, windows-latest]
+          node: [20, 22]
+          YAML
+          cat > after.yml <<'YAML'
+          os: [ubuntu-latest, windows-latest]
+          node: [22, 24]
+          include:
+            - os: macos-latest
+              node: 24
+          YAML
+      - name: Compare coverage
+        id: delta
+        uses: ben-bacs/matrix-delta@v1.7.0
+        with:
+          before: before.yml
+          after: after.yml
+      - name: Verify demo counts
+        env:
+          ADDED: ${{ steps.delta.outputs.added }}
+          REMOVED: ${{ steps.delta.outputs.removed }}
+          SAME: ${{ steps.delta.outputs.unchanged }}
+        run: test "$ADDED" = 3 && test "$REMOVED" = 2 && test "$SAME" = 2

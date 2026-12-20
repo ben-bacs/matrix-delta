@@ -125,6 +125,18 @@ try {
       "https://ben-bacs.github.io/matrix-delta/#demo=upgrade",
     );
     assert(!page.url().includes("private"));
+    await page.click("#quickstart summary");
+    const [sample] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("#quickstart a[download]"),
+    ]);
+    assert.equal(
+      readFileSync(await sample.path(), "utf8").replaceAll("\r", ""),
+      readFileSync(".github/workflows/try-matrix-delta.yml", "utf8").replaceAll(
+        "\r",
+        "",
+      ),
+    );
     console.log("Passed", width);
   }
 } finally {

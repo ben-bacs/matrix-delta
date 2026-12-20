@@ -4,6 +4,7 @@ import "./build.mjs";
 mkdirSync("portable", { recursive: true });
 for (const file of [
   "dist/index.html",
+  "dist/try-matrix-delta.yml",
   "dist/style.css",
   "dist/app.js",
   "dist/yaml-license.txt",
