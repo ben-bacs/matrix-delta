@@ -104,6 +104,27 @@ try {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+    const base = page.url().split("#")[0];
+    for (const [key, expected] of [
+      ["dynamic", "4 → 6"],
+      ["workflow", "2 → 2"],
+      ["coverage", "4 → 5"],
+      ["unknown", "4 → 5"],
+    ]) {
+      await page.goto("about:blank");
+      await page.goto(base + "#demo=" + key);
+
+      assert((await page.innerText("#summary")).includes(expected));
+      if (key === "coverage")
+        assert.match(await page.innerText("#coverage"), /1 of 2/);
+    }
+    await page.fill("#before", "private: [123]");
+    await page.click("#share");
+    assert.equal(
+      await page.evaluate(() => window.copied),
+      "https://ben-bacs.github.io/matrix-delta/#demo=upgrade",
+    );
+    assert(!page.url().includes("private"));
     console.log("Passed", width);
   }
 } finally {
