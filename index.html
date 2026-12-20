@@ -11,16 +11,19 @@
     ><a href="https://github.com/ben-bacs/matrix-delta">GitHub ↗</a>
   </header>
   <main>
-    <h1>What changed in CI?</h1>
+    <h1>Compare GitHub Actions matrices</h1>
     <p>
       Paste two GitHub Actions workflows or
       <code>strategy.matrix</code> snippets. YAML stays in this tab.
     </p>
     <div class="examples">
-      <button id="reset">Static</button>
-      <button id="dynamic">Dynamic example</button>
-      <button id="workflow">Workflow</button>
+      <button id="reset">Version upgrade</button>
+      <button id="dynamic">Dynamic inputs</button>
+      <button id="workflow">Multiple jobs</button
+      ><button id="required">Coverage gap</button
+      ><button id="share">Copy demo link</button>
     </div>
+    <p id="guide" aria-live="polite"></p>
     <label id="jobRow" hidden
       >Matrix job
       <select id="job"></select

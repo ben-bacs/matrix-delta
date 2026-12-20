@@ -293,5 +293,60 @@ el("tryRules").onclick = () => {
     "- os: windows-latest\n  node: 24\n- os: ubuntu-latest\n  node: 20";
   render();
 };
-document.oninput = render;
-render();
+const demos = {
+  upgrade: [
+    "reset",
+    "One more job, two lost checks. Add 20 back to the After list to restore both Node 20 jobs.",
+  ],
+  dynamic: [
+    "dynamic",
+    "Identical YAML, different outputs. Remove 26 from the After snapshot and watch two jobs disappear.",
+  ],
+  workflow: [
+    "workflow",
+    "The job count stays at two, but Node 20 disappears. Select lint to review the other job.",
+  ],
+  coverage: [
+    "required",
+    "One required job is missing. Add 20 to the After list to restore Ubuntu coverage.",
+  ],
+};
+let current = "upgrade";
+const share = el("share");
+function guide(key) {
+  current = key;
+  for (const [name, [id]] of Object.entries(demos))
+    el(id).setAttribute("aria-pressed", String(name === key));
+  el("guide").textContent = demos[key][1];
+  share.textContent = "Copy demo link";
+  history.replaceState(null, "", "#demo=" + key);
+}
+function edited() {
+  el("guide").textContent =
+    "You’re comparing edited inputs. Demo links open the original example and exclude your edits.";
+  share.textContent = "Copy demo link";
+}
+el("required").onclick = () => el("tryRules").click();
+for (const [name, [id]] of Object.entries(demos))
+  el(id).addEventListener("click", () => guide(name));
+el("tryRules").addEventListener("click", () => guide("coverage"));
+el("swap").addEventListener("click", edited);
+share.onclick = async () => {
+  const link = "https://ben-bacs.github.io/matrix-delta/#demo=" + current;
+  try {
+    await navigator.clipboard.writeText(link);
+    share.textContent = "Link copied";
+  } catch {
+    prompt("Copy demo link", link);
+  }
+};
+function start() {
+  const key = new URLSearchParams(location.hash.slice(1)).get("demo");
+  el(demos[Object.hasOwn(demos, key) ? key : "upgrade"][0]).click();
+}
+document.oninput = (e) => {
+  if (e.target.matches("textarea,select")) edited();
+  render();
+};
+window.addEventListener("hashchange", start);
+start();

@@ -250,3 +250,29 @@ details textarea {
   height: 120px;
   margin: 6px 0 12px;
 }
+.examples [aria-pressed="true"] {
+  background: #18294a;
+  color: white;
+}
+#share {
+  margin-left: auto;
+  background: transparent;
+  border-color: transparent;
+  color: #4148cb;
+  text-decoration: underline;
+}
+#guide {
+  border-left: 3px solid #4148cb;
+  padding: 6px 12px;
+  background: #e7ebfa;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+h1 {
+  font-size: clamp(32px, 4.4vw, 48px);
+}
+@media (max-width: 670px) {
+  #share {
+    margin-left: 0;
+  }
+}
