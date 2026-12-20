@@ -1,0 +1,55 @@
+main,
+header {
+  max-width: 740px;
+}
+article {
+  font-size: 18px;
+  line-height: 1.65;
+}
+article a,
+footer a {
+  font-size: inherit;
+}
+h1 {
+  line-height: 1.12;
+}
+h2 {
+  line-height: 1.25;
+  margin-top: 32px;
+}
+.lead {
+  font-size: 21px;
+  margin: 18px 0;
+}
+article p {
+  color: #263d60;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: #18294a;
+  color: #ecf2ff;
+  padding: 18px;
+  overflow: auto;
+  border-radius: 8px;
+  font-size: 15px;
+}
+figure {
+  margin: 0 0 28px;
+}
+img {
+  display: block;
+  width: 100%;
+}
+.try {
+  display: inline-block;
+  background: #4148cb;
+  color: white;
+  border-radius: 6px;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+footer {
+  padding: 28px 0;
+  margin-top: 36px;
+  border-top: 1px solid #ccd5e5;
+}

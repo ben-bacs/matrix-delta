@@ -34,7 +34,6 @@ jobs:
           path: baseline
           persist-credentials: false
       - uses: ben-bacs/matrix-delta@v1.7.0
-        if: hashFiles('baseline/.github/node-support.yml') != ''
         with:
           before: baseline/.github/workflows/compatibility.yml
           after: proposed/.github/workflows/compatibility.yml

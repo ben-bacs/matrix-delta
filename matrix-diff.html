@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Two jobs passed. Which Node version stopped running? · Matrix Delta CI
+    </title>
+    <meta
+      name="description"
+      content="A one-line workflow change can drop a supported version and leave the job count untouched. Here’s how to spot it before merging."
+    />
+    <link
+      rel="canonical"
+      href="https://ben-bacs.github.io/matrix-delta/matrix-diff.html"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i>∆</i> Matrix Delta</strong
+      ><a href="index.html">Compare YAML</a>
+    </header>
+    <main>
+      <article>
+        <h1>Two jobs passed. Which Node version stopped running?</h1>
+        <p class="lead">
+          A one-line workflow change can drop a supported version and leave the
+          job count untouched. Here’s how to spot it before merging.
+        </p>
+        <p>
+          Imagine you maintain a library that supports Node 20 and 22. A pull
+          request adds Node 24. The checks panel still shows two green ticks.
+          Look at the version lists in the <code>tests</code> job.
+        </p>
+        <pre><code>- node: [20, 22]
++ node: [22, 24]</code></pre>
+        <p>
+          Both lists have two entries. Only Node 22 appears in both. If your
+          package still promises Node 20 support, the new workflow leaves a gap.
+        </p>
+        <a class="try" href="index.html#demo=workflow">Inspect this workflow</a>
+        <h2>Check one job at a time</h2>
+        <p>
+          In the demo, leave <strong>tests</strong> selected. The comparison
+          shows one removal and one addition. Switch to <strong>lint</strong>.
+          That job adds a Windows runner. Summing both jobs would suggest
+          coverage grew, even as one runtime disappeared.
+        </p>
+        <p>
+          Return to <strong>tests</strong> and change the proposed list to
+          <code>[20, 22, 24]</code>. The removal disappears. You can now
+          distinguish adding the new runtime from retiring the old one.
+        </p>
+        <h2>When a version change multiplies</h2>
+        <p>
+          On two operating systems, each version creates two jobs. In the next
+          example a separate macOS entry brings the proposed total to five. The
+          two missing checks are still visible.
+        </p>
+        <figure>
+          <img
+            src="preview.png"
+            alt="Three Node 24 configurations added, Node 20 removed on Windows and Ubuntu"
+          />
+          <figcaption>
+            <a href="index.html#demo=upgrade"
+              >Open the four-to-five job example</a
+            >
+          </figcaption>
+        </figure>
+        <h2>Choose the right check</h2>
+        <p>
+          If every removal needs approval, use
+          <code>fail-on-removal: true</code>. If Node 20 can retire but Windows
+          on Node 24 must stay, use a requirement. A job budget alone only
+          limits the total.
+        </p>
+        <p>
+          These comparisons describe planned configurations. They cannot tell
+          you whether an individual test ran or passed. See
+          <a
+            href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations"
+            >GitHub’s matrix rules</a
+          >
+          for how combinations expand.
+        </p>
+      </article>
+      <footer>
+        <a href="node-coverage.html"
+          >Protect Node versions in a real workflow →</a
+        >
+        <p>
+          Found a mismatch?
+          <a href="https://github.com/ben-bacs/matrix-delta/issues/new"
+            >Report a minimal example</a
+          >
+          with secrets removed.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

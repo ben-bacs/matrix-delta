@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Protect a Node.js test matrix in pull requests · Matrix Delta CI
+    </title>
+    <meta
+      name="description"
+      content="Matrix Delta runs its own core tests on Node 22 and 24. A separate job checks that proposed workflow changes still include both versions."
+    />
+    <link
+      rel="canonical"
+      href="https://ben-bacs.github.io/matrix-delta/node-coverage.html"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i>∆</i> Matrix Delta</strong
+      ><a href="index.html">Compare YAML</a>
+    </header>
+    <main>
+      <article>
+        <h1>Protect a Node.js test matrix in pull requests</h1>
+        <p class="lead">
+          Matrix Delta runs its own core tests on Node 22 and 24. A separate job
+          checks that proposed workflow changes still include both versions.
+        </p>
+        <p>
+          Start with the
+          <a
+            href="https://github.com/ben-bacs/matrix-delta/actions/runs/50602392200"
+            >first compatibility run</a
+          >. Each Node version runs the comparison, coverage, expression and
+          offline parity tests on Ubuntu. The browser tests stay in a separate
+          workflow.
+        </p>
+        <h2>Keep the promise in a separate file</h2>
+        <pre><code>- node: 22
+- node: 24</code></pre>
+        <p>
+          Commit this list as <code>.github/node-support.yml</code> in the base
+          branch. Each line requires at least one matching job. If you also need
+          Windows, put both fields in the same mapping. Two separate rules could
+          match two different jobs.
+        </p>
+        <h2>Compare the two revisions</h2>
+        <p>
+          The
+          <a
+            href="https://github.com/ben-bacs/matrix-delta/blob/main/.github/workflows/compatibility.yml"
+            >working integration</a
+          >
+          checks out the base SHA into <code>baseline</code> and the proposed
+          merge into <code>proposed</code>. It uses the base branch’s rule file
+          so changing the proposed requirements cannot silently relax the
+          comparison.
+        </p>
+        <pre><code>- uses: ben-bacs/matrix-delta@v1.8.0
+  with:
+    before: baseline/.github/workflows/compatibility.yml
+    after: proposed/.github/workflows/compatibility.yml
+    job: core
+    require: baseline/.github/node-support.yml
+    max-jobs: 4</code></pre>
+        <p>
+          Adapt the two paths and job ID to your repository. Both revisions must
+          contain the job. Add the policy before enabling the check. The example
+          reads workflow data with read-only permissions. Review changes to the
+          check itself and use branch protections if you need to block merges.
+        </p>
+        <h2>Prove the failure locally</h2>
+        <p>
+          In a clone of Matrix Delta with dependencies installed, copy the
+          workflow to a temporary file, remove 22 from its list and run this
+          Bash example.
+        </p>
+        <pre><code>file=.github/workflows/compatibility.yml
+candidate=$(mktemp)
+sed 's/\[22, 24\]/[24]/' "$file" &gt; "$candidate"
+node cli.mjs "$file" "$candidate" --job core \
+  --require .github/node-support.yml --format markdown</code></pre>
+        <p>
+          Expect exit code 1 and a missing Node 22 rule. Restoring the version
+          satisfies both rules. A four-job cap alone would accept the reduced
+          matrix.
+        </p>
+        <a class="try" href="index.html#demo=coverage"
+          >Explore a coverage gap</a
+        >
+      </article>
+      <footer>
+        <a href="matrix-diff.html"
+          >See how an unchanged job count hides a removal →</a
+        >
+        <p>
+          Found a mismatch?
+          <a href="https://github.com/ben-bacs/matrix-delta/issues/new"
+            >Report a minimal example</a
+          >
+          with secrets removed.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
