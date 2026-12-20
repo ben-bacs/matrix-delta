@@ -6,7 +6,12 @@
 
 The example grows from four jobs to five, yet loses both Node 20 checks. [Add 20 back to the After list](https://ben-bacs.github.io/matrix-delta/#demo=upgrade) and watch both removals disappear.
 
-[![Matrix Delta shows three new Node 24 jobs and two removed Node 20 jobs](https://raw.githubusercontent.com/ben-bacs/matrix-delta/v1.7.0/preview.png)](https://ben-bacs.github.io/matrix-delta/#demo=upgrade)
+[![Matrix Delta shows three new Node 24 jobs and two removed Node 20 jobs](https://raw.githubusercontent.com/ben-bacs/matrix-delta/v1.8.0/preview.png)](https://ben-bacs.github.io/matrix-delta/#demo=upgrade)
+
+## Field guides
+
+- [Two jobs passed. Which Node version stopped running?](https://ben-bacs.github.io/matrix-delta/matrix-diff.html) Follow an equal-count replacement in the browser.
+- [Protect a Node.js test matrix in pull requests](https://ben-bacs.github.io/matrix-delta/node-coverage.html) Reproduce a missing version with a temporary file. See [the real PR check](https://github.com/ben-bacs/matrix-delta/actions/runs/50602626250) and [workflow source](https://github.com/ben-bacs/matrix-delta/blob/v1.8.0/.github/workflows/compatibility.yml).
 
 ## Try a scenario
 
@@ -28,7 +33,7 @@ The sample creates its own inputs without checking out your code. [Set up a PR c
 
 ## Protect required configurations
 
-Retiring Node 20? Keep the two Node 24 combinations you still support in [required.yml](https://github.com/ben-bacs/matrix-delta/blob/v1.7.0/required.yml).
+Retiring Node 20? Keep the two Node 24 combinations you still support in [required.yml](https://github.com/ben-bacs/matrix-delta/blob/v1.8.0/required.yml).
 
 ```yaml
 - os: ubuntu-latest
@@ -65,7 +70,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: baseline
           persist-credentials: false
-      - uses: ben-bacs/matrix-delta@v1.7.0
+      - uses: ben-bacs/matrix-delta@v1.8.0
         id: delta
         with:
           before: baseline/.github/workflows/ci.yml
@@ -104,7 +109,7 @@ preview:
       run: printf 'New Node configuration %s\\n' "$VERSION"
 ```
 
-The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.7.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
+The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.8.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
 
 ## Paired settings
 
