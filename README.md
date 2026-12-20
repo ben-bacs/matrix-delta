@@ -1,22 +1,34 @@
-# Matrix Delta
+# Matrix Delta CI
 
-[Open the live diff](https://ben-bacs.github.io/matrix-delta/) · [Marketplace](https://github.com/marketplace/actions/matrix-delta-ci) · [Install the Action](#github-action) · [Offline ZIP](https://github.com/ben-bacs/matrix-delta/releases/latest) · [CI runs](https://github.com/ben-bacs/matrix-delta/actions) · [Report a mismatch](https://github.com/ben-bacs/matrix-delta/issues/new)
+**Which GitHub Actions jobs did this pull request remove?** Compare two workflow files or matrix snippets in the browser, on the command line or in CI.
 
-A pull request can add a CI job and still lose coverage. Compare two GitHub Actions matrices before pushing, then copy the diff into your review or run a follow-up job for each new configuration.
+[Try the live demo](https://ben-bacs.github.io/matrix-delta/#demo=upgrade) · [GitHub Marketplace](https://github.com/marketplace/actions/matrix-delta-ci) · [Download offline](https://github.com/ben-bacs/matrix-delta/releases/latest) · [Report a mismatch](https://github.com/ben-bacs/matrix-delta/issues/new)
 
-The included [before](before.yml) and [after](after.yml) examples grow from four jobs to five. Both Node 20 checks disappear.
+The example grows from four jobs to five, yet loses both Node 20 checks. [Add 20 back to the After list](https://ben-bacs.github.io/matrix-delta/#demo=upgrade) and watch both removals disappear.
 
-| Change | os | node |
-| --- | --- | --- |
-| + Added | ubuntu-latest | 24 |
-| + Added | windows-latest | 24 |
-| + Added | macos-latest | 24 |
-| − Removed | ubuntu-latest | 20 |
-| − Removed | windows-latest | 20 |
+[![Matrix Delta shows three new Node 24 jobs and two removed Node 20 jobs](https://raw.githubusercontent.com/ben-bacs/matrix-delta/v1.7.0/preview.png)](https://ben-bacs.github.io/matrix-delta/#demo=upgrade)
+
+## Try a scenario
+
+| Question                                                | Open the interactive example                                                             |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Can a job disappear while the count stays the same?     | [Compare two jobs in a workflow](https://ben-bacs.github.io/matrix-delta/#demo=workflow) |
+| Why did identical YAML run more jobs?                   | [Edit upstream JSON snapshots](https://ben-bacs.github.io/matrix-delta/#demo=dynamic)    |
+| Does the proposed matrix still cover Ubuntu on Node 20? | [Find a missing requirement](https://ben-bacs.github.io/matrix-delta/#demo=coverage)     |
+
+**Copy demo link** shares the built-in example only. Your edits stay in the tab.
+
+## First run on GitHub
+
+1. Save [the sample workflow](https://ben-bacs.github.io/matrix-delta/try-matrix-delta.yml) as `.github/workflows/try-matrix-delta.yml` on your default branch.
+2. In **Actions**, choose **Try Matrix Delta** and click **Run workflow**.
+3. Open the run summary. Expect three additions, two removals and two unchanged jobs.
+
+The sample creates its own inputs without checking out your code. [Set up a PR check](#github-action) to compare real revisions, or [run the CLI](#cli) locally.
 
 ## Protect required configurations
 
-Retiring Node 20? Keep the two Node 24 combinations you still support in [required.yml](https://github.com/ben-bacs/matrix-delta/blob/v1.6.0/required.yml).
+Retiring Node 20? Keep the two Node 24 combinations you still support in [required.yml](https://github.com/ben-bacs/matrix-delta/blob/v1.7.0/required.yml).
 
 ```yaml
 - os: ubuntu-latest
@@ -53,7 +65,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: baseline
           persist-credentials: false
-      - uses: ben-bacs/matrix-delta@v1.6.0
+      - uses: ben-bacs/matrix-delta@v1.7.0
         id: delta
         with:
           before: baseline/.github/workflows/ci.yml
@@ -72,27 +84,27 @@ Read counts with `${{ steps.delta.outputs.removed }}`. The five count outputs ar
 In the example above, add `emit-added-matrix: true` under the Action’s `with`. Add these job outputs under `compare`, alongside `runs-on`.
 
 ```yaml
-    outputs:
-      count: ${{ steps.delta.outputs.added }}
-      plan: ${{ steps.delta.outputs.added-matrix }}
+outputs:
+  count: ${{ steps.delta.outputs.added }}
+  plan: ${{ steps.delta.outputs.added-matrix }}
 ```
 
 Then add this job under `jobs`. For a matrix with a `node` key, it prints each newly added version. Replace the print step with your own smoke check. Keep your existing test suite for code changes that leave the matrix unchanged.
 
 ```yaml
-  preview:
-    needs: compare
-    if: needs.compare.outputs.count != '0'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix: ${{ fromJSON(needs.compare.outputs.plan) }}
-    steps:
-      - env:
-          VERSION: ${{ matrix.node }}
-        run: printf 'New Node configuration %s\\n' "$VERSION"
+preview:
+  needs: compare
+  if: needs.compare.outputs.count != '0'
+  runs-on: ubuntu-latest
+  strategy:
+    matrix: ${{ fromJSON(needs.compare.outputs.plan) }}
+  steps:
+    - env:
+        VERSION: ${{ matrix.node }}
+      run: printf 'New Node configuration %s\\n' "$VERSION"
 ```
 
-The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.6.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
+The [complete tested workflow](https://github.com/ben-bacs/matrix-delta/blob/v1.7.0/.github/workflows/release-smoke.yml) uses two JSON snapshots. An empty diff emits `{"include":[]}` when enabled. Keep the count check to skip it. Above 256 additions or 64 KiB of compact JSON the opt-in step fails instead of truncating. Treat PR values as untrusted. Keep runners fixed, pass values through quoted environment variables and never feed secrets into this output.
 
 ## Paired settings
 
@@ -110,7 +122,7 @@ Matrix Delta compares the complete object, ignoring property order and preservin
 
 ## Browser
 
-Paste complete workflow files and select a matrix job by ID, or paste the mappings inside `strategy.matrix`. Choose **Workflow** to try a multi-job example. A missing job is reported explicitly. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. Search by platform, key, value or change type. The table displays up to 200 rows. **Copy added YAML** copies every addition as a matrix mapping, regardless of search. It is disabled for zero additions, expression-like strings and oversized plans, including YAML over 32,768 characters. **Export all JSON** downloads the complete comparison, including unchanged jobs and rows hidden by the filter. Share exports only after reviewing their contents.
+Paste complete workflow files and select a matrix job by ID, or paste the mappings inside `strategy.matrix`. Choose **Multiple jobs** to try a multi-job example. A missing job is reported explicitly. The app processes both inputs in memory without analytics, remote parsing or browser storage. Select **Show unchanged jobs** to include matches. **Copy PR summary** copies up to 50 visible rows as Markdown. Search by platform, key, value or change type. The table displays up to 200 rows. **Copy added YAML** copies every addition as a matrix mapping, regardless of search. It is disabled for zero additions, expression-like strings and oversized plans, including YAML over 32,768 characters. **Export all JSON** downloads the complete comparison, including unchanged jobs and rows hidden by the filter. Share exports only after reviewing their contents.
 
 ## CLI
 
@@ -149,7 +161,7 @@ The CLI reads YAML locally. It never runs workflow steps. Expressions elsewhere 
 
 ## Dynamic matrices
 
-In the [browser](https://ben-bacs.github.io/matrix-delta/), choose **Dynamic example** to compare two simulated runs. Edit the JSON under **Runtime data**. Swap moves each snapshot with its YAML. The CLI example below uses a smaller after snapshot.
+In the [browser](https://ben-bacs.github.io/matrix-delta/), choose **Dynamic inputs** to compare two simulated runs. Edit the JSON under **Runtime data**. Swap moves each snapshot with its YAML. The CLI example below uses a smaller after snapshot.
 
 Run the same matrix with two sets of upstream outputs.
 
@@ -184,7 +196,6 @@ Run `npm test` for engine fixtures. Run `npm run build` and open `dist/index.htm
 For a mismatch, include minimal sanitized YAML, expected rows and actual output. Add a regression case in matrix.test.mjs when submitting a fix.
 
 [MIT](LICENSE)
-
 
 ## Verify against GitHub Actions
 
