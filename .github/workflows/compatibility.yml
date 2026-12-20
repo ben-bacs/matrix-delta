@@ -1,0 +1,43 @@
+name: Node compatibility
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: node --test matrix.test.mjs coverage.test.mjs resolve.test.mjs observed.test.mjs
+  review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: proposed
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - uses: ben-bacs/matrix-delta@v1.7.0
+        if: hashFiles('baseline/.github/node-support.yml') != ''
+        with:
+          before: baseline/.github/workflows/compatibility.yml
+          after: proposed/.github/workflows/compatibility.yml
+          job: core
+          require: baseline/.github/node-support.yml
+          max-jobs: 4
